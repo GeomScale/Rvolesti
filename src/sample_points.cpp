@@ -346,7 +346,10 @@ Rcpp::NumericMatrix sample_points(Rcpp::Reference P,
         throw Rcpp::exception("Unknown polytope representation!");
     }
 
-    unsigned int numpoints = Rcpp::as<unsigned int>(n);
+    int numpoints_rcpp = Rcpp::as<int>(n);
+    if (numpoints_rcpp <= 0) throw Rcpp::exception("The number of samples has to be a positive integer!");
+
+    unsigned int numpoints = numpoints_rcpp;
     unsigned int nburns = 0;
     unsigned int walkL = 1;
 
@@ -376,8 +379,6 @@ Rcpp::NumericMatrix sample_points(Rcpp::Reference P,
 
     Point c(dim);
     Point mode(dim);
-
-    if (numpoints <= 0) throw Rcpp::exception("The number of samples has to be a positive integer!");
 
     if (!distribution.isNotNull() || !Rcpp::as<Rcpp::List>(distribution).containsElementNamed("density")) {
         walk = billiard;
@@ -621,17 +622,19 @@ Rcpp::NumericMatrix sample_points(Rcpp::Reference P,
     }
 
     if (Rcpp::as<Rcpp::List>(random_walk).containsElementNamed("walk_length")) {
-        walkL = Rcpp::as<int>(Rcpp::as<Rcpp::List>(random_walk)["walk_length"]);
-        if (walkL <= 0) {
+        int walk_length = Rcpp::as<int>(Rcpp::as<Rcpp::List>(random_walk)["walk_length"]);
+        if (walk_length <= 0) {
             throw Rcpp::exception("The walk length has to be a positive integer!");
         }
+        walkL = walk_length;
     }
 
     if (Rcpp::as<Rcpp::List>(random_walk).containsElementNamed("nburns")) {
-        nburns = Rcpp::as<int>(Rcpp::as<Rcpp::List>(random_walk)["nburns"]);
-        if (nburns < 0) {
-            throw Rcpp::exception("The number of points to burn before sampling has to be a positive integer!");
+        int nburns_rcpp = Rcpp::as<int>(Rcpp::as<Rcpp::List>(random_walk)["nburns"]);
+        if (nburns_rcpp < 0) {
+            throw Rcpp::exception("The number of points to burn before sampling has to be a non-negative integer!");
         }
+        nburns = nburns_rcpp;
     }
 
     switch(type) {
