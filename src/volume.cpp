@@ -271,6 +271,11 @@ Rcpp::List volume (Rcpp::Reference P,
 
     NT e;
 
+    if (Rcpp::as<Rcpp::List>(settings).containsElementNamed("walk_length") &&
+        Rcpp::as<int>(Rcpp::as<Rcpp::List>(settings)["walk_length"]) <= 0) {
+        throw Rcpp::exception("The walk length has to be a positive integer!");
+    }
+
     if (!Rcpp::as<Rcpp::List>(settings).containsElementNamed("algorithm")) {
         algo = CB;
         walkL = (!Rcpp::as<Rcpp::List>(settings).containsElementNamed("walk_length")) ? 1 : Rcpp::as<int>(
